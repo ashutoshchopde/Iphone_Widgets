@@ -2,7 +2,7 @@
 
 A collection of **offline-first widgets** for iPhone, built with the free
 [Scriptable](https://scriptable.app) app and Apple Shortcuts.
-No subscriptions. No APIs. No internet required — your data stays on your device.
+No subscriptions. No APIs. No internet required for normal widget use — your data stays on your device.
 
 ## 📦 Projects
 
@@ -17,16 +17,22 @@ No subscriptions. No APIs. No internet required — your data stays on your devi
 
 Each project folder is self-contained: scripts, sample data, and its own setup guide.
 
-## 🚀 General Install Pattern
-1. Install **Scriptable**.
-2. Open a project folder and follow its README.
-3. Add the project's scripts to Scriptable (drop-in `.js` files or copy-paste).
-4. Add a Scriptable widget to your Home/Lock Screen and select the script.
+## 🚀 Install without copy-pasting
+For Daily Motivational Quotes, download the JavaScript files and save them into
+**Files → iCloud Drive → Scriptable**. They appear in Scriptable automatically.
+Use the [step-by-step installation guide](Daily_Motivational_Quotes/docs/INSTALLATION.md).
+
+- [Download QuoteWidget.js](https://raw.githubusercontent.com/ashutoshchopde/Iphone_Widgets/main/Daily_Motivational_Quotes/scripts/QuoteWidget.js)
+- [Download ImportQuotes.js](https://raw.githubusercontent.com/ashutoshchopde/Iphone_Widgets/main/Daily_Motivational_Quotes/scripts/ImportQuotes.js)
+
+This is a direct file import, not a remote code installer. Review the source before
+running it. Scriptable's add-script URL opens its add-script flow; it does
+not securely fetch and install arbitrary repository code by itself.
 
 ## 🗺️ Roadmap
 - [ ] Photography companion widgets (exposure cheat sheet, composition reminders)
 - [ ] Habit tracker widget
-- [ ] One-tap installer
+- [x] No-copy-paste Scriptable installation guide
 
 ## 🤝 Contributing
 Issues and PRs welcome — new widget projects, sample data packs, automation recipes.
