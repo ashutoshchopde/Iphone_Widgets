@@ -130,12 +130,36 @@ async function main() {
     }
 
     const hadOriginal = fm.fileExists(path);
-    if (hadOriginal) fm.writeString(backupPath, fm.readString(path));
-    fm.writeString(path, fm.readString(tempPath));
-    if (fm.readString(path) !== output) {
-      if (hadOriginal) fm.writeString(path, fm.readString(backupPath));
-      else fm.remove(path);
-      throw new Error("Saved file verification failed; the previous file was restored.");
+    const originalContent = hadOriginal ? fm.readString(path) : null;
+    if (hadOriginal) {
+      fm.writeString(backupPath, originalContent);
+      if (fm.readString(backupPath) !== originalContent) {
+        throw new Error("Backup verification failed; the original quotes were left unchanged.");
+      }
+    }
+
+    try {
+      fm.writeString(path, fm.readString(tempPath));
+      if (fm.readString(path) !== output) {
+        throw new Error("Saved file verification failed.");
+      }
+    } catch (writeError) {
+      // A write can fail after truncating the destination. Always attempt rollback.
+      try {
+        if (hadOriginal) {
+          fm.writeString(path, originalContent);
+          if (fm.readString(path) !== originalContent) {
+            throw new Error("Restored content did not match the original.");
+          }
+        } else if (fm.fileExists(path)) {
+          fm.remove(path);
+        }
+      } catch (restoreError) {
+        throw new Error("Save failed and automatic rollback also failed. Preserve " +
+          backupPath + " for manual recovery. Save error: " + writeError.message +
+          ". Rollback error: " + restoreError.message);
+      }
+      throw new Error("Save failed; the previous quote collection was restored. " + writeError.message);
     }
     fm.remove(tempPath);
   } catch (error) {
