@@ -8,24 +8,25 @@ auto-refreshing, powered by [Scriptable](https://scriptable.app).
 ## Features
 - Random, daily, or sequential quote modes + no-repeat protection
 - Home Screen + Lock Screen widgets with auto-scaled fonts
-- Author attribution styled automatically (`Quote — Author`)
+- Author attribution styled automatically (Quote — Author)
 - Smart importer: cleans messy text, dedupes, Replace/Append, code-clipboard warning
 - Import via clipboard **or** the Notes share sheet
 - Auto-refresh via Shortcuts automations; tap any widget to refresh instantly
 
-## 🚀 Quick Start
-1. Install **Scriptable**.
-2. Add the two scripts from [`scripts/`](scripts/) — see the
-   [Setup Guide](docs/SETUP.md) (drop-in `.js` or copy-paste).
-3. Put your quotes in **Notes**, one per line
-   ([formatting rules + AI prompt](docs/FORMATTING.md)), or start with
-   [`quotes/quotes.sample.txt`](quotes/quotes.sample.txt).
-4. Copy them → run **ImportQuotes** → check the preview → **Replace**.
-5. Add the Scriptable widget to your Home/Lock Screen → select **QuoteWidget**.
-6. Optional: [auto-refresh automations](docs/AUTOMATIONS.md).
+## 🚀 Quick Start — no copy-paste required
+1. Install and open [Scriptable](https://apps.apple.com/app/scriptable/id1405459188).
+2. In the iPhone Files app, download the two scripts using the links below.
+3. Save/move both files into **iCloud Drive → Scriptable**.
+4. Open Scriptable; the scripts should appear in its script list.
+5. Follow the [installation guide](docs/INSTALLATION.md) to configure the widget.
+
+- [Download QuoteWidget.js](https://raw.githubusercontent.com/ashutoshchopde/Iphone_Widgets/main/Daily_Motivational_Quotes/scripts/QuoteWidget.js)
+- [Download ImportQuotes.js](https://raw.githubusercontent.com/ashutoshchopde/Iphone_Widgets/main/Daily_Motivational_Quotes/scripts/ImportQuotes.js)
+
+If you do not use iCloud Drive for Scriptable, use the [alternative setup instructions](docs/SETUP.md).
 
 ## 🔄 How It Works
-```mermaid
+~~~mermaid
 flowchart LR
   A[Notes app<br/>your quotes] -->|copy or share| B[ImportQuotes.js<br/>clean + preview]
   B -->|writes| C[(quotes.txt<br/>local app storage)]
@@ -34,7 +35,7 @@ flowchart LR
   D --> F[Lock Screen]
   G[Shortcuts automations] -->|runs| D
   H[Tap widget] -->|runs| D
-```
+~~~
 
 > **Why an importer?** Scriptable's local storage isn't visible in the Files app.
 > ImportQuotes bridges Notes → widget storage, with a preview so you always know
@@ -48,10 +49,11 @@ charger, Focus) and tap-to-refresh. Details: [Automations](docs/AUTOMATIONS.md).
 ## 📁 Contents
 | Path | Purpose |
 |---|---|
-| [`scripts/QuoteWidget.js`](scripts/QuoteWidget.js) | The widget script |
-| [`scripts/ImportQuotes.js`](scripts/ImportQuotes.js) | Quote importer |
-| [`quotes/quotes.sample.txt`](quotes/quotes.sample.txt) | 20 photography & motivation quotes |
-| [`docs/`](docs/) | Setup, automations, formatting, troubleshooting |
+| [scripts/QuoteWidget.js](scripts/QuoteWidget.js) | The widget script |
+| [scripts/ImportQuotes.js](scripts/ImportQuotes.js) | Quote importer |
+| [quotes/quotes.sample.txt](quotes/quotes.sample.txt) | 20 photography & motivation quotes |
+| [docs/INSTALLATION.md](docs/INSTALLATION.md) | No-copy-paste installation |
+| [docs/](docs/) | Setup, automations, formatting, troubleshooting |
 
 ## 🩺 Something Wrong?
 See [Troubleshooting](docs/TROUBLESHOOTING.md) — it covers every real issue
