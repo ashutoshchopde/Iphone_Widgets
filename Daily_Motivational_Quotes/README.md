@@ -26,9 +26,9 @@ Scriptable library as **InstallWidgets**.
 ### Direct install buttons
 After the helper is installed, tap a button to open Scriptable and install the scripts:
 
-[![Install both scripts](https://img.shields.io/badge/Install_both_scripts-Open_Scriptable-brightgreen?logo=apple)](scriptable:///run/InstallWidgets?target=all)
+[![Install both scripts](https://img.shields.io/badge/Install_both_scripts-Open_Scriptable-brightgreen?logo=apple)](https://open.scriptable.app/run/InstallWidgets?target=all)
 
-[Install QuoteWidget only](scriptable:///run/InstallWidgets?target=QuoteWidget.js) · [Install ImportQuotes only](scriptable:///run/InstallWidgets?target=ImportQuotes.js)
+[Install QuoteWidget only](https://open.scriptable.app/run/InstallWidgets?target=QuoteWidget.js) · [Install ImportQuotes only](https://open.scriptable.app/run/InstallWidgets?target=ImportQuotes.js)
 
 The installer asks before downloading. If a script already exists, it creates a
 backup before replacing it. It does not access or overwrite your `quotes.txt` data.
