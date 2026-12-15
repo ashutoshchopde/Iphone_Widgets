@@ -42,13 +42,15 @@ test("individual install targets are allowlisted", () => {
   assert.throws(() => installer.selectTarget("https://attacker.invalid/payload.js"), /Unsupported install target/);
 });
 
-\ntest("only successful HTTP responses are accepted", () => {
+
+test("only successful HTTP responses are accepted", () => {
   const file = installer.INSTALL_FILES[0];
   assert.doesNotThrow(() => installer.validateHttpResponse(file, 200));
   assert.throws(() => installer.validateHttpResponse(file, 404), /HTTP 404/);
   assert.throws(() => installer.validateHttpResponse(file, 500), /HTTP 500/);
 });
-\ntest("source validation rejects unexpected redirects and HTML responses", () => {
+
+test("source validation rejects unexpected redirects and HTML responses", () => {
   const file = installer.INSTALL_FILES[0];
   const validSource = "// QuoteWidget — offline quote widget\nScript.setWidget(widget);";
   assert.throws(
