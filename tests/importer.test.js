@@ -6,7 +6,7 @@ const vm = require("node:vm");
 const source = fs.readFileSync("Daily_Motivational_Quotes/scripts/ImportQuotes.js", "utf8")
   .replace(/\nawait main\(\);\s*Script\.complete\(\);?\s*$/, "\nmain()");
 
-async function runImporter(input, choices = [], initial = "") {
+async function runImporter(input, choices = [], initial = "", options = {}) {
   const files = new Map();
   if (initial !== null) files.set("docs/quotes.txt", initial);
   const alerts = [];
@@ -22,7 +22,14 @@ async function runImporter(input, choices = [], initial = "") {
     joinPath: (base, name) => base + "/" + name,
     fileExists: path => files.has(path),
     readString: path => { if (!files.has(path)) throw new Error("missing file"); return files.get(path); },
-    writeString: (path, value) => files.set(path, value),
+    writeString: (path, value) => {
+      if (options.failNextWriteTo === path && !options.writeFailed) {
+        options.writeFailed = true;
+        files.set(path, value.slice(0, Math.max(1, Math.floor(value.length / 2))));
+        throw new Error("simulated disk write failure");
+      }
+      files.set(path, value);
+    },
     remove: path => files.delete(path)
   };
   const context = {
@@ -65,4 +72,26 @@ test("empty input is rejected without touching the existing collection", async (
   const { files, alerts } = await runImporter("   ", [], "preserve me");
   assert.equal(files.get("docs/quotes.txt"), "preserve me");
   assert.equal(alerts[0].title, "Nothing to import");
+});
+
+
+test("partial destination write rolls back to the original collection", async () => {
+  const options = { failNextWriteTo: "docs/quotes.txt" };
+  const { files, alerts } = await runImporter("Replacement quote", [0], "original quote", options);
+  assert.equal(files.get("docs/quotes.txt"), "original quote");
+  assert.equal(files.get("docs/quotes.txt.bak"), "original quote");
+  assert.match(alerts.at(-1).message, /previous quote collection was restored/i);
+});
+
+test("Unicode, emoji and formula-like text remain plain quote content", async () => {
+  const input = "नमस्ते दुनिया 🌏\n=IMPORTXML(\"https://example.invalid\")\n你好，世界";
+  const { files, alerts } = await runImporter(input, [0]);
+  assert.equal(files.get("docs/quotes.txt"), input);
+  assert.equal(alerts.at(-1).title, "Imported ✅");
+});
+
+test("backup is verified before the active collection is replaced", async () => {
+  const { files } = await runImporter("new quote", [0], "previous quote");
+  assert.equal(files.get("docs/quotes.txt.bak"), "previous quote");
+  assert.equal(files.get("docs/quotes.txt"), "new quote");
 });
