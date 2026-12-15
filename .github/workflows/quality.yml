@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   javascript:
-    name: JavaScript syntax and importer regression tests
+    name: JavaScript syntax and installer/importer regression tests
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -31,7 +31,7 @@ jobs:
             node --input-type=module --check < "$file"
           done < <(find Daily_Motivational_Quotes/scripts -name '*.js' -type f)
 
-      - name: Run importer regression tests
+      - name: Run installer and importer regression tests
         run: node --test tests/*.test.js
 
   secret-scan:
