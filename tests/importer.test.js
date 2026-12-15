@@ -80,7 +80,7 @@ test("partial destination write rolls back to the original collection", async ()
   const { files, alerts } = await runImporter("Replacement quote", [0], "original quote", options);
   assert.equal(files.get("docs/quotes.txt"), "original quote");
   assert.equal(files.get("docs/quotes.txt.bak"), "original quote");
-  assert.match(alerts.at(-1).message, /previous quote collection was restored/i);
+  assert.match(alerts[0].message, /previous quote collection was restored/i);
 });
 
 test("Unicode, emoji and formula-like text remain plain quote content", async () => {
