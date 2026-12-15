@@ -12,7 +12,7 @@ const installerPackage = JSON.parse(fs.readFileSync(packagePath, "utf8"));
 
 const testableSource = installerSource.replace(
   /\nawait main\(\);\s*Script\.complete\(\);?\s*$/,
-  "\nglobalThis.__installerTest = { selectTarget, validateDownloadedSource, writeVerifiedFile, INSTALL_FILES };"
+  "\nglobalThis.__installerTest = { selectTarget, validateHttpResponse, validateDownloadedSource, writeVerifiedFile, INSTALL_FILES };"
 );
 const sandbox = {};
 vm.runInNewContext(testableSource, sandbox);
@@ -42,7 +42,13 @@ test("individual install targets are allowlisted", () => {
   assert.throws(() => installer.selectTarget("https://attacker.invalid/payload.js"), /Unsupported install target/);
 });
 
-test("source validation rejects unexpected redirects and HTML responses", () => {
+\ntest("only successful HTTP responses are accepted", () => {
+  const file = installer.INSTALL_FILES[0];
+  assert.doesNotThrow(() => installer.validateHttpResponse(file, 200));
+  assert.throws(() => installer.validateHttpResponse(file, 404), /HTTP 404/);
+  assert.throws(() => installer.validateHttpResponse(file, 500), /HTTP 500/);
+});
+\ntest("source validation rejects unexpected redirects and HTML responses", () => {
   const file = installer.INSTALL_FILES[0];
   const validSource = "// QuoteWidget — offline quote widget\nScript.setWidget(widget);";
   assert.throws(
