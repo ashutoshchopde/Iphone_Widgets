@@ -52,7 +52,7 @@ test("only successful HTTP responses are accepted", () => {
 
 test("source validation rejects unexpected redirects and HTML responses", () => {
   const file = installer.INSTALL_FILES[0];
-  const validSource = "// QuoteWidget — offline quote widget\nScript.setWidget(widget);";
+  const validSource = "// QuoteWidget — offline quote widget\n" + "x".repeat(100) + "\nScript.setWidget(widget);";
   assert.throws(
     () => installer.validateDownloadedSource(file, validSource, "https://attacker.invalid/payload.js"),
     /unexpected redirect/
