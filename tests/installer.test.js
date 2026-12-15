@@ -26,18 +26,18 @@ test("Scriptable package embeds the exact tested installer source", () => {
 
 test("all is the default target and selects only the two project scripts", () => {
   const names = installer.selectTarget("all").map(file => file.filename);
-  assert.deepEqual(names, ["QuoteWidget.js", "ImportQuotes.js"]);
+  assert.equal(names.join(","), "QuoteWidget.js,ImportQuotes.js");
   assert.equal(installer.selectTarget(undefined).length, 2);
 });
 
 test("individual install targets are allowlisted", () => {
-  assert.deepEqual(
-    installer.selectTarget("QuoteWidget.js").map(file => file.filename),
-    ["QuoteWidget.js"]
+  assert.equal(
+    installer.selectTarget("QuoteWidget.js").map(file => file.filename).join(","),
+    "QuoteWidget.js"
   );
-  assert.deepEqual(
-    installer.selectTarget("ImportQuotes.js").map(file => file.filename),
-    ["ImportQuotes.js"]
+  assert.equal(
+    installer.selectTarget("ImportQuotes.js").map(file => file.filename).join(","),
+    "ImportQuotes.js"
   );
   assert.throws(() => installer.selectTarget("https://attacker.invalid/payload.js"), /Unsupported install target/);
 });
