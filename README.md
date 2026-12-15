@@ -17,22 +17,35 @@ No subscriptions. No APIs. No internet required for normal widget use — your d
 
 Each project folder is self-contained: scripts, sample data, and its own setup guide.
 
-## 🚀 Install without copy-pasting
-For Daily Motivational Quotes, download the JavaScript files and save them into
-**Files → iCloud Drive → Scriptable**. They appear in Scriptable automatically.
-Use the [step-by-step installation guide](Daily_Motivational_Quotes/docs/INSTALLATION.md).
+## 🚀 Install directly in Scriptable
 
-- [Download QuoteWidget.js](https://raw.githubusercontent.com/ashutoshchopde/Iphone_Widgets/main/Daily_Motivational_Quotes/scripts/QuoteWidget.js)
-- [Download ImportQuotes.js](https://raw.githubusercontent.com/ashutoshchopde/Iphone_Widgets/main/Daily_Motivational_Quotes/scripts/ImportQuotes.js)
+A small setup helper is imported once. After that, the install buttons open Scriptable,
+download the approved scripts, and add them to your Scriptable library.
 
-This is a direct file import, not a remote code installer. Review the source before
-running it. Scriptable's add-script URL opens its add-script flow; it does
-not securely fetch and install arbitrary repository code by itself.
+**One-time setup — import the installer package:**
+
+[![Step 1 — Add installer to Scriptable](https://img.shields.io/badge/1_Add_installer_to_Scriptable-Download_%26_Share-blue?logo=apple)](https://raw.githubusercontent.com/ashutoshchopde/Iphone_Widgets/main/Daily_Motivational_Quotes/install/InstallWidgets.scriptable)
+
+On iPhone, download the package, then use **Share → Scriptable**. The helper appears
+in Scriptable as **InstallWidgets**.
+
+**After that — one-tap install / update:**
+
+[![Install both widget scripts](https://img.shields.io/badge/2_Install_both_scripts-Open_in_Scriptable-brightgreen?logo=apple)](scriptable:///run/InstallWidgets?target=all)
+
+Or install one at a time: [QuoteWidget](scriptable:///run/InstallWidgets?target=QuoteWidget.js) · [ImportQuotes](scriptable:///run/InstallWidgets?target=ImportQuotes.js).
+
+See the [installation guide](Daily_Motivational_Quotes/docs/INSTALLATION.md) for screenshots-free steps,
+troubleshooting, and the security model.
+
+The installer only downloads the two hard-coded project scripts over HTTPS,
+validates the response and expected source markers, asks before installing, and
+backs up any existing script before replacing it. It does not modify your quotes.
 
 ## 🗺️ Roadmap
 - [ ] Photography companion widgets (exposure cheat sheet, composition reminders)
 - [ ] Habit tracker widget
-- [x] No-copy-paste Scriptable installation guide
+- [x] Direct Scriptable installer
 
 ## 🤝 Contributing
 Issues and PRs welcome — new widget projects, sample data packs, automation recipes.
