@@ -31,9 +31,9 @@ in Scriptable as **InstallWidgets**.
 
 **After that — one-tap install / update:**
 
-[![Install both widget scripts](https://img.shields.io/badge/2_Install_both_scripts-Open_in_Scriptable-brightgreen?logo=apple)](scriptable:///run/InstallWidgets?target=all)
+[![Install both widget scripts](https://img.shields.io/badge/2_Install_both_scripts-Open_in_Scriptable-brightgreen?logo=apple)](https://open.scriptable.app/run/InstallWidgets?target=all)
 
-Or install one at a time: [QuoteWidget](scriptable:///run/InstallWidgets?target=QuoteWidget.js) · [ImportQuotes](scriptable:///run/InstallWidgets?target=ImportQuotes.js).
+Or install one at a time: [QuoteWidget](https://open.scriptable.app/run/InstallWidgets?target=QuoteWidget.js) · [ImportQuotes](https://open.scriptable.app/run/InstallWidgets?target=ImportQuotes.js).
 
 See the [installation guide](Daily_Motivational_Quotes/docs/INSTALLATION.md) for screenshots-free steps,
 troubleshooting, and the security model.
