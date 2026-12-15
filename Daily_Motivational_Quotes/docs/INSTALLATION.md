@@ -1,51 +1,67 @@
-# Install on iPhone — no copy-paste
+# Direct Scriptable Installation
 
-This method imports the actual JavaScript files through iCloud Drive. It does not
-run a downloader, Shortcut, or remote installer with permission to execute code.
+This provides a one-time helper import followed by direct install buttons.
 
-## Before you start
-- Install [Scriptable](https://apps.apple.com/app/scriptable/id1405459188).
-- Open Scriptable once so it can create its iCloud Drive folder.
-- Enable iCloud Drive for Scriptable if iOS asks.
+## Requirements
+- iPhone with [Scriptable](https://apps.apple.com/app/scriptable/id1405459188) installed.
+- Internet access during installation. The widget itself remains offline-first.
 
-## Download the scripts
-Open each link on your iPhone:
+## Step 1 — Import the helper once
+Download the [InstallWidgets.scriptable package](https://raw.githubusercontent.com/ashutoshchopde/Iphone_Widgets/main/Daily_Motivational_Quotes/install/InstallWidgets.scriptable) on your iPhone.
 
-1. [Download QuoteWidget.js](https://raw.githubusercontent.com/ashutoshchopde/Iphone_Widgets/main/Daily_Motivational_Quotes/scripts/QuoteWidget.js)
-2. [Download ImportQuotes.js](https://raw.githubusercontent.com/ashutoshchopde/Iphone_Widgets/main/Daily_Motivational_Quotes/scripts/ImportQuotes.js)
+In Files, open the downloaded package and choose **Share → Scriptable**. If Scriptable
+is not shown, open the share-sheet More menu and enable it. The helper should appear
+in the Scriptable library as **InstallWidgets**.
 
-When iOS displays the file, use **Share → Save to Files**. Save both files in
-**iCloud Drive → Scriptable**. If the browser displays source text instead of a
-download prompt, use the Share button and choose **Save to Files**; do not paste
-the source into a Shortcut or run it as a web script.
+The `.scriptable` package contains the helper script and its display metadata. This
+is a one-time step required because Scriptable's official URL scheme runs scripts
+that already exist in the Scriptable library; it does not fetch arbitrary source
+code from the web by itself.
 
-## Open in Scriptable
-1. Open Scriptable.
-2. Confirm that **QuoteWidget** and **ImportQuotes** appear in the script list.
-3. If they do not appear, open Files and verify both files are directly inside
-   the Scriptable folder (not inside Downloads or a nested folder), then reopen Scriptable.
-4. Run **ImportQuotes** once to import your quotes, then add a Scriptable widget
-   and select **QuoteWidget**.
+## Step 2 — Use the install buttons
+Tap one of these links on your iPhone:
 
-Continue with [Setup Guide](SETUP.md) for quote import, widget placement, and automations.
+- **Install both scripts:** [Open Installer in Scriptable](scriptable:///run/InstallWidgets?target=all)
+- **Widget only:** [Install QuoteWidget](scriptable:///run/InstallWidgets?target=QuoteWidget.js)
+- **Importer only:** [Install ImportQuotes](scriptable:///run/InstallWidgets?target=ImportQuotes.js)
 
-## Updating
-Download the replacement script files from the same links and save them over the
-existing files in **iCloud Drive → Scriptable**. Before replacing, keep a copy of
-any locally modified script. Your quote collection is stored separately as
-quotes.txt in Scriptable's local documents and is not part of these downloads;
-the installer does not touch it.
+The link opens Scriptable and runs the already-installed helper. If you are using
+a browser that does not launch custom app links, try opening the link from the
+GitHub app or another iOS app. Scriptable also documents the equivalent universal
+link pattern: [open.scriptable.app](https://open.scriptable.app/run/InstallWidgets?target=all).
 
-## Security and limitations
-- These links point to the repository's current main branch. Review the source
-  before importing; a future repository change changes what the links serve.
-- The scripts execute with Scriptable's app permissions. Only import code you trust.
-- No script is silently installed or executed by opening a link.
-- Scriptable's add-script URL scheme opens its add-script flow; it is
-  not a remote-code installation endpoint.
-- This iCloud Drive workflow requires Scriptable's iCloud folder to be enabled.
-  If you use local-only storage, use the copy-paste method in [SETUP.md](SETUP.md).
+## What the installer does
+1. Shows a confirmation before downloading.
+2. Downloads only the hard-coded QuoteWidget.js and ImportQuotes.js project URLs.
+3. Requires HTTP 200, the expected final raw-GitHub URL, known source markers,
+   and a reasonable file size.
+4. Downloads and validates all selected files before writing any of them.
+5. Writes a temporary copy and verifies it before installation.
+6. If a script already exists, makes a timestamped backup before replacement.
+   If the write fails, it attempts to restore the original.
+7. Offers to open **QuoteWidget** in Scriptable after installation.
 
-## Device verification
-This workflow still needs a real-iPhone check across the target iOS version and
-Scriptable version. See [DEVICE_TESTING.md](DEVICE_TESTING.md).
+The installer does not accept arbitrary download URLs from query parameters and
+does not read, modify, or replace your `quotes.txt` collection.
+
+## Updating later
+Use the same install button. Existing scripts are backed up before replacement.
+Your quote collection and widget state are separate from the script files.
+
+## Manual alternative
+If you do not want to import the helper, use [SETUP.md](SETUP.md) for the iCloud
+Drive drop-in or copy-paste method.
+
+## Security and platform limitations
+- The helper itself must be imported once using the iOS share sheet. Scriptable's
+  official `/add` URL opens the add-script interface but is not a remote-code importer.
+- The install buttons work only after **InstallWidgets** exists in Scriptable.
+- The helper downloads from fixed HTTPS URLs under this project’s GitHub account.
+  It checks response status, redirect destination, file size, and expected markers.
+  These checks catch common delivery mistakes; they are not a cryptographic signature.
+  Review the repository source before importing and running the helper.
+- The downloaded scripts run with Scriptable's permissions. Do not install modified
+  copies from untrusted forks.
+- This flow has not yet been verified on a physical iPhone. Confirm the helper import,
+  app-link handoff, storage location, backups, and script opening on your iOS/Scriptable
+  versions. Track the manual checks in [DEVICE_TESTING.md](DEVICE_TESTING.md).
