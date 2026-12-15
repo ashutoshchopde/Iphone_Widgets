@@ -32,6 +32,12 @@ function selectTarget(target) {
   throw new Error("Unsupported install target. Use all, QuoteWidget.js, or ImportQuotes.js.");
 }
 
+function validateHttpResponse(file, statusCode) {
+  if (statusCode !== 200) {
+    throw new Error(file.filename + " download returned HTTP " + statusCode + ".");
+  }
+}
+
 function validateDownloadedSource(file, code, responseUrl) {
   if (typeof code !== "string" || code.length < 100 || code.length > file.maxLength) {
     throw new Error(file.filename + " download was empty or outside the allowed size.");
@@ -148,6 +154,7 @@ async function main() {
       request.timeoutInterval = 30;
       const code = await request.loadString();
       const response = request.response || {};
+      validateHttpResponse(file, response.statusCode);
       validateDownloadedSource(file, code, response.url);
       downloaded.push({ file: file, code: code });
     }
