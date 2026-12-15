@@ -2,7 +2,7 @@
 
 A collection of **offline-first widgets** for iPhone, built with the free
 [Scriptable](https://scriptable.app) app and Apple Shortcuts.
-No subscriptions. No APIs. No internet required — your data stays on your device.
+No subscriptions. No APIs. No internet required for normal widget use — your data stays on your device.
 
 ## 📦 Projects
 
@@ -17,16 +17,35 @@ No subscriptions. No APIs. No internet required — your data stays on your devi
 
 Each project folder is self-contained: scripts, sample data, and its own setup guide.
 
-## 🚀 General Install Pattern
-1. Install **Scriptable**.
-2. Open a project folder and follow its README.
-3. Add the project's scripts to Scriptable (drop-in `.js` files or copy-paste).
-4. Add a Scriptable widget to your Home/Lock Screen and select the script.
+## 🚀 Install directly in Scriptable
+
+A small setup helper is imported once. After that, the install buttons open Scriptable,
+download the approved scripts, and add them to your Scriptable library.
+
+**One-time setup — import the installer package:**
+
+[![Step 1 — Add installer to Scriptable](https://img.shields.io/badge/1_Add_installer_to_Scriptable-Download_%26_Share-blue?logo=apple)](https://raw.githubusercontent.com/ashutoshchopde/Iphone_Widgets/main/Daily_Motivational_Quotes/install/InstallWidgets.scriptable)
+
+On iPhone, download the package, then use **Share → Scriptable**. The helper appears
+in Scriptable as **InstallWidgets**.
+
+**After that — one-tap install / update:**
+
+[![Install both widget scripts](https://img.shields.io/badge/2_Install_both_scripts-Open_in_Scriptable-brightgreen?logo=apple)](https://open.scriptable.app/run/InstallWidgets?target=all)
+
+Or install one at a time: [QuoteWidget](https://open.scriptable.app/run/InstallWidgets?target=QuoteWidget.js) · [ImportQuotes](https://open.scriptable.app/run/InstallWidgets?target=ImportQuotes.js).
+
+See the [installation guide](Daily_Motivational_Quotes/docs/INSTALLATION.md) for screenshots-free steps,
+troubleshooting, and the security model.
+
+The installer only downloads the two hard-coded project scripts over HTTPS,
+validates the response and expected source markers, asks before installing, and
+backs up any existing script before replacing it. It does not modify your quotes.
 
 ## 🗺️ Roadmap
 - [ ] Photography companion widgets (exposure cheat sheet, composition reminders)
 - [ ] Habit tracker widget
-- [ ] One-tap installer
+- [x] Direct Scriptable installer
 
 ## 🤝 Contributing
 Issues and PRs welcome — new widget projects, sample data packs, automation recipes.
