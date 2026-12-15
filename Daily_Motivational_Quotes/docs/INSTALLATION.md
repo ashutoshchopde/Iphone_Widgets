@@ -21,14 +21,15 @@ code from the web by itself.
 ## Step 2 — Use the install buttons
 Tap one of these links on your iPhone:
 
-- **Install both scripts:** [Open Installer in Scriptable](scriptable:///run/InstallWidgets?target=all)
-- **Widget only:** [Install QuoteWidget](scriptable:///run/InstallWidgets?target=QuoteWidget.js)
-- **Importer only:** [Install ImportQuotes](scriptable:///run/InstallWidgets?target=ImportQuotes.js)
+- **Install both scripts:** [Open Installer in Scriptable](https://open.scriptable.app/run/InstallWidgets?target=all)
+- **Widget only:** [Install QuoteWidget](https://open.scriptable.app/run/InstallWidgets?target=QuoteWidget.js)
+- **Importer only:** [Install ImportQuotes](https://open.scriptable.app/run/InstallWidgets?target=ImportQuotes.js)
 
-The link opens Scriptable and runs the already-installed helper. If you are using
-a browser that does not launch custom app links, try opening the link from the
-GitHub app or another iOS app. Scriptable also documents the equivalent universal
-link pattern: [open.scriptable.app](https://open.scriptable.app/run/InstallWidgets?target=all).
+The link opens Scriptable and runs the already-installed helper. Scriptable's
+universal links are intended to be opened from another app. On iPhone, opening
+the button from the GitHub app, Messages, or Notes is the most reliable handoff.
+If you need the custom URL scheme directly, use this inside an iOS app that can
+launch app links: `scriptable:///run/InstallWidgets?target=all`.
 
 ## What the installer does
 1. Shows a confirmation before downloading.
