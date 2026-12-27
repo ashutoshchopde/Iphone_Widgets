@@ -57,11 +57,11 @@ test("snapshot validation rejects wrong versions, stale field shapes, invalid co
   assert.throws(() => importer.validateSnapshot(wrongTotal), /totals do not match/);
 
   const badWeekly = validSnapshot();
-  badWeekly.keeklyHabits[0].completed = 4;
+  badWeekly.weeklyHabits[0].completed = 4;
   assert.throws(() => widget.validateSnapshot(badWeekly), /failed validation/);
 
   const tooMany = validSnapshot();
-  tooMany.dailyHabits = Array.from({ length: 51 }, (_, index) => ({{
+  tooMany.dailyHabits = Array.from({ length: 51 }, (_, index) => ({
     name: "Habit " + index, color: "#123456", status: "pending"
   }));
   tooMany.summary = { dailyCompleted: 0, dailyTotal: 51, weeklyCompleted: 2, weeklyTarget: 3 };
