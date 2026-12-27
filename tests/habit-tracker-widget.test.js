@@ -5,7 +5,7 @@ const vm = require("node:vm");
 
 function loadScript(path, globals = {}) {
   const source = fs.readFileSync(path, "utf8")
-    .replace(/\nawait main\(\);\s*Script\.complete\(\);?\s*$/, "\n");
+    .replace(/\ntry \{\n  await main\(\);[\s\S]*?finally \{\n  Script\.complete\(\);\n\}\s*$/, "\n");
   const sandbox = { module: { exports: {} }, ...globals };
   vm.runInNewContext(source, sandbox, { filename: path });
   return { ...sandbox.module.exports, source };
