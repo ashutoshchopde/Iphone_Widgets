@@ -139,6 +139,6 @@ test("snapshot import failure without an original file removes a partial destina
 test("widget renderer is a pure local reader and makes no outbound network calls", () => {
   assert.doesNotMatch(widget.source, /new Request\s*\(|fetch\s*\(|URLSession|icloud/i);
   assert.doesNotMatch(widget.source, /writeString\s*\(/);
-  assert.match(widget.source, /FileManager\.local\((\)/);
+  assert.ok(widget.source.includes("FileManager.local()"));
   assert.match(widget.source, /snapshot\.dateKey !== localDateKey\(now\)/);
 });
