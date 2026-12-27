@@ -139,7 +139,7 @@ function addLabel(widget, text, font, color, options = {}) {
 function addHabitLine(widget, item, colors) {
   const row = widget.addStack();
   row.centerAlignContent();
-  const marker = row.addText(item.status === "completed" ? "✓" : "◊);
+  const marker = row.addText(item.status === "completed" ? "✓" : "○");
   marker.font = Font.semiboldSystemFont(12);
   marker.textColor = item.status === "completed" ? new Color(item.color) : colors.muted;
   row.addSpacer(6);
