@@ -227,7 +227,7 @@ function renderWidget(snapshot, state, family, now) {
       line.centerAlignContent();
       const name = line.addText(item.name);
       name.font = Font.systemFont(10);
-      name.textColor = colors.text;
+      name.textColor = toColor(colors.text);
       name.lineLimit = 1;
       line.addSpacer(5);
       const count = line.addText(item.completed + "/" + item.target);
