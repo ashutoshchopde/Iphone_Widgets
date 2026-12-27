@@ -9,6 +9,7 @@ No subscriptions. No APIs. No internet required for normal widget use — your d
 | Project | Description | Status |
 |---|---|---|
 | [Daily Motivational Quotes](Daily_Motivational_Quotes/) | Your own quotes on the Home & Lock Screen, auto-refreshing, 100% offline | ✅ Ready |
+| [Habit Tracker Widget](Habit_Tracker/) | Read-only Home/Lock Screen progress from a manually imported local snapshot | ✅ Ready |
 
 ## 🧰 Shared Requirements
 - iPhone on iOS 16+ (for Lock Screen widgets)
@@ -35,16 +36,18 @@ in Scriptable as **InstallWidgets**.
 
 Or install one at a time: [QuoteWidget](https://open.scriptable.app/run/InstallWidgets?target=QuoteWidget.js) · [ImportQuotes](https://open.scriptable.app/run/InstallWidgets?target=ImportQuotes.js).
 
+**Habit Tracker widget:** [Install Habit Tracker scripts](https://open.scriptable.app/run/InstallWidgets?target=habit-tracker). First export a read-only snapshot from Habit Tracker **Settings → Data & Backup → Export Widget Snapshot**, then share it to `ImportHabitSnapshot` in Scriptable. See the [Habit Tracker widget setup](Habit_Tracker/).
+
 See the [installation guide](Daily_Motivational_Quotes/docs/INSTALLATION.md) for screenshots-free steps,
 troubleshooting, and the security model.
 
-The installer only downloads the two hard-coded project scripts over HTTPS,
-validates the response and expected source markers, asks before installing, and
-backs up any existing script before replacing it. It does not modify your quotes.
+The installer downloads only the fixed, allowlisted scripts for the selected project over HTTPS,
+validates response URLs, size and source markers, asks before installing, and backs up any existing
+script before replacement. The Habit Tracker snapshot is imported separately and is never modified by the installer.
 
 ## 🗺️ Roadmap
 - [ ] Photography companion widgets (exposure cheat sheet, composition reminders)
-- [ ] Habit tracker widget
+- [x] Habit tracker widget
 - [x] Direct Scriptable installer
 
 ## 🤝 Contributing
