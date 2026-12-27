@@ -120,7 +120,7 @@ function nextLocalMidnight(now) {
 
 function safeUpdatedTime(value) {
   try {
-    return new Date(value).toLocalTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    return new Date(value).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   } catch (_) {
     return "";
   }
@@ -255,16 +255,28 @@ async function main() {
   const widget = renderWidget(snapshot, state, family, new Date());
   if (config.runsInWidget) {
     Script.setWidget(widget);
-  } else if (!config.runsFromHomeScreen) {
+  } else {
+    // Always present a preview for manual runs, including URL-scheme launches.
+    // runsFromHomeScreen only identifies legacy Home Screen icons; it is not a widget context.
     await widget.presentMedium();
   }
 }
 
 /* HT_TEST_ONLY_START */
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { validateSnapshot, localDateKey, nextLocalMidnight, renderWidget, CONFIG };
+  module.exports = { validateSnapshot, localDateKey, nextLocalMidnight, safeUpdatedTime, renderWidget, main, CONFIG };
 }
 /* HT_TEST_ONLY_END */
 
-await main();
-Script.complete();
+try {
+  await main();
+} catch (error) {
+  console.error("Habit Tracker widget failed: " + (error && error.stack ? error.stack : error));
+  const alert = new Alert();
+  alert.title = "Habit Tracker widget could not open";
+  alert.message = error && error.message ? error.message : String(error);
+  alert.addAction("OK");
+  await alert.presentAlert();
+} finally {
+  Script.complete();
+}

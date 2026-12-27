@@ -3,10 +3,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
-function loadScript(path) {
+function loadScript(path, globals = {}) {
   const source = fs.readFileSync(path, "utf8")
+    .replace(/\ntry \{\n  await main\(\);[\s\S]*?finally \{\n  Script\.complete\(\);\n\}\s*$/, "\n")
     .replace(/\nawait main\(\);\s*Script\.complete\(\);?\s*$/, "\n");
-  const sandbox = { module: { exports: {} } };
+  const sandbox = { module: { exports: {} }, ...globals };
   vm.runInNewContext(source, sandbox, { filename: path });
   return { ...sandbox.module.exports, source };
 }
@@ -141,4 +142,79 @@ test("widget renderer is a pure local reader and makes no outbound network calls
   assert.doesNotMatch(widget.source, /writeString\s*\(/);
   assert.ok(widget.source.includes("FileManager.local()"));
   assert.match(widget.source, /snapshot\.dateKey !== localDateKey\(now\)/);
+});
+
+
+function createPreviewRuntime(configValues) {
+  const calls = { previews: 0, widgets: 0, alerts: [] };
+  const textItem = () => ({
+    font: null, textColor: null, minimumScaleFactor: 1, lineLimit: null,
+    centerAlignText() {}
+  });
+  const widget = {
+    addText: () => textItem(),
+    addSpacer() {},
+    addStack: () => ({ centerAlignContent() {}, addText: () => textItem(), addSpacer() {} }),
+    presentMedium: async () => { calls.previews++; },
+    backgroundColor: null,
+    url: null,
+    refreshAfterDate: null
+  };
+  class MockAlert {
+    constructor() { this.title = ""; this.message = ""; this.actions = []; calls.alerts.push(this); }
+    addAction(label) { this.actions.push(label); }
+    async presentAlert() { return 0; }
+  }
+  const globals = {
+    config: configValues,
+    FileManager: { local: () => ({
+      documentsDirectory: () => "docs",
+      joinPath: (base, name) => base + "/" + name,
+      fileExists: () => false,
+      readString: () => { throw new Error("unexpected read"); }
+    }) },
+    Device: { isUsingDarkAppearance: () => false },
+    ListWidget: function () { calls.widgets++; return widget; },
+    Color: function (value) { return value; },
+    Font: {
+      semiboldSystemFont: size => ({ size, weight: "semibold" }),
+      systemFont: size => ({ size, weight: "regular" }),
+      boldSystemFont: size => ({ size, weight: "bold" })
+    },
+    Alert: MockAlert,
+    Script: { setWidget: () => { calls.setWidget = (calls.setWidget || 0) + 1; }, complete() {} },
+    console
+  };
+  return { globals, calls };
+}
+
+test("manual URL-scheme launch always presents a preview, including legacy Home Screen launch context", async () => {
+  const runtime = createPreviewRuntime({
+    runsInWidget: false,
+    runsFromHomeScreen: true,
+    widgetFamily: null
+  });
+  const loaded = loadScript("Habit_Tracker/scripts/HabitTrackerWidget.js", runtime.globals);
+  await loaded.main();
+  assert.equal(runtime.calls.widgets, 1);
+  assert.equal(runtime.calls.previews, 1);
+  assert.equal(runtime.calls.setWidget || 0, 0);
+});
+
+test("actual widget execution sets the widget without presenting an in-app preview", async () => {
+  const runtime = createPreviewRuntime({
+    runsInWidget: true,
+    runsFromHomeScreen: false,
+    widgetFamily: "medium"
+  });
+  const loaded = loadScript("Habit_Tracker/scripts/HabitTrackerWidget.js", runtime.globals);
+  await loaded.main();
+  assert.equal(runtime.calls.widgets, 1);
+  assert.equal(runtime.calls.setWidget, 1);
+  assert.equal(runtime.calls.previews, 0);
+});
+
+test("updated timestamp uses the supported locale time formatter", () => {
+  assert.equal(typeof widget.safeUpdatedTime("2026-12-27T08:00:00.000Z"), "string");
+  assert.notEqual(widget.safeUpdatedTime("2026-12-27T08:00:00.000Z"), "");
 });
