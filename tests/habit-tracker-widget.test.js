@@ -147,10 +147,19 @@ test("widget renderer is a pure local reader and makes no outbound network calls
 
 function createPreviewRuntime(configValues) {
   const calls = { previews: 0, widgets: 0, alerts: [] };
-  const textItem = () => ({
-    font: null, textColor: null, minimumScaleFactor: 1, lineLimit: null,
-    centerAlignText() {}
-  });
+  class MockColor { constructor(value) { this.value = value; } }
+  const textItem = () => {
+    let assignedColor = null;
+    return {
+      font: null, minimumScaleFactor: 1, lineLimit: null,
+      get textColor() { return assignedColor; },
+      set textColor(value) {
+        if (!(value instanceof MockColor)) throw new TypeError("textColor requires a Color");
+        assignedColor = value;
+      },
+      centerAlignText() {}
+    };
+  };
   const widget = {
     addText: () => textItem(),
     addSpacer() {},
@@ -175,7 +184,7 @@ function createPreviewRuntime(configValues) {
     }) },
     Device: { isUsingDarkAppearance: () => false },
     ListWidget: function () { calls.widgets++; return widget; },
-    Color: function (value) { return value; },
+    Color: MockColor,
     Font: {
       semiboldSystemFont: size => ({ size, weight: "semibold" }),
       systemFont: size => ({ size, weight: "regular" }),
@@ -212,6 +221,18 @@ test("actual widget execution sets the widget without presenting an in-app previ
   assert.equal(runtime.calls.widgets, 1);
   assert.equal(runtime.calls.setWidget, 1);
   assert.equal(runtime.calls.previews, 0);
+});
+
+
+test("widget renderer assigns native Color objects to every text color property", () => {
+  const runtime = createPreviewRuntime({
+    runsInWidget: true,
+    runsFromHomeScreen: false,
+    widgetFamily: "medium"
+  });
+  const loaded = loadScript("Habit_Tracker/scripts/HabitTrackerWidget.js", runtime.globals);
+  const now = new Date(2026, 11, 27, 12, 0, 0);
+  assert.doesNotThrow(() => loaded.renderWidget(validSnapshot(), "ready", "medium", now));
 });
 
 test("updated timestamp uses the supported locale time formatter", () => {

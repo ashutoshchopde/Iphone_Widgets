@@ -126,10 +126,14 @@ function safeUpdatedTime(value) {
   }
 }
 
+function toColor(value) {
+  return value instanceof Color ? value : new Color(value);
+}
+
 function addLabel(widget, text, font, color, options = {}) {
   const item = widget.addText(String(text));
   item.font = font;
-  item.textColor = color;
+  item.textColor = toColor(color);
   item.minimumScaleFactor = 0.7;
   if (options.center) item.centerAlignText();
   if (options.lineLimit) item.lineLimit = options.lineLimit;
@@ -141,11 +145,11 @@ function addHabitLine(widget, item, colors) {
   row.centerAlignContent();
   const marker = row.addText(item.status === "completed" ? "✓" : "○");
   marker.font = Font.semiboldSystemFont(12);
-  marker.textColor = item.status === "completed" ? new Color(item.color) : colors.muted;
+  marker.textColor = item.status === "completed" ? toColor(item.color) : toColor(colors.muted);
   row.addSpacer(6);
   const name = row.addText(item.name);
   name.font = Font.systemFont(12);
-  name.textColor = colors.text;
+  name.textColor = toColor(colors.text);
   name.lineLimit = 1;
   name.minimumScaleFactor = 0.75;
   return row;
@@ -223,12 +227,12 @@ function renderWidget(snapshot, state, family, now) {
       line.centerAlignContent();
       const name = line.addText(item.name);
       name.font = Font.systemFont(10);
-      name.textColor = colors.text;
+      name.textColor = toColor(colors.text);
       name.lineLimit = 1;
       line.addSpacer(5);
       const count = line.addText(item.completed + "/" + item.target);
       count.font = Font.semiboldSystemFont(10);
-      count.textColor = colors.muted;
+      count.textColor = toColor(colors.muted);
     }
   }
 
