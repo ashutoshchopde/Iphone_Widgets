@@ -11,25 +11,42 @@
 const INSTALL_FILES = [
   {
     filename: "QuoteWidget.js",
+    project: "quotes",
     url: "https://raw.githubusercontent.com/ashutoshchopde/Iphone_Widgets/main/Daily_Motivational_Quotes/scripts/QuoteWidget.js",
     requiredMarkers: ["QuoteWidget — offline quote widget", "Script.setWidget(widget);"],
     maxLength: 50000
   },
   {
     filename: "ImportQuotes.js",
+    project: "quotes",
     url: "https://raw.githubusercontent.com/ashutoshchopde/Iphone_Widgets/main/Daily_Motivational_Quotes/scripts/ImportQuotes.js",
     requiredMarkers: ["ImportQuotes — validated, offline-first quote import", "MAX_QUOTES = 5000", "await main();"],
+    maxLength: 50000
+  },
+  {
+    filename: "HabitTrackerWidget.js",
+    project: "habit-tracker",
+    url: "https://raw.githubusercontent.com/ashutoshchopde/Iphone_Widgets/main/Habit_Tracker/scripts/HabitTrackerWidget.js",
+    requiredMarkers: ["HabitTrackerWidget — offline, read-only Scriptable widget", "Script.setWidget(widget);"],
+    maxLength: 50000
+  },
+  {
+    filename: "ImportHabitSnapshot.js",
+    project: "habit-tracker",
+    url: "https://raw.githubusercontent.com/ashutoshchopde/Iphone_Widgets/main/Habit_Tracker/scripts/ImportHabitSnapshot.js",
+    requiredMarkers: ["ImportHabitSnapshot — schema-validated, offline-first importer", "habit-tracker.widget-snapshot", "await main();"],
     maxLength: 50000
   }
 ];
 
 function selectTarget(target) {
   const selected = target || "all";
-  if (selected === "all") return INSTALL_FILES.slice();
-  if (selected === "QuoteWidget.js" || selected === "ImportQuotes.js") {
+  if (selected === "all") return INSTALL_FILES.filter(file => file.project === "quotes");
+  if (selected === "habit-tracker") return INSTALL_FILES.filter(file => file.project === "habit-tracker");
+  if (["QuoteWidget.js", "ImportQuotes.js", "HabitTrackerWidget.js", "ImportHabitSnapshot.js"].includes(selected)) {
     return INSTALL_FILES.filter(file => file.filename === selected);
   }
-  throw new Error("Unsupported install target. Use all, QuoteWidget.js, or ImportQuotes.js.");
+  throw new Error("Unsupported install target. Use all, habit-tracker, or an individual approved script name.");
 }
 
 function validateHttpResponse(file, statusCode) {
@@ -130,19 +147,24 @@ async function main() {
     ? FileManager.iCloud()
     : FileManager.local();
 
+  const isHabitTracker = files.some(file => file.project === "habit-tracker");
+  const projectTitle = isHabitTracker ? "Install Habit Tracker Widget" : "Install Daily Motivational Quotes";
+  const scriptToOpen = isHabitTracker ? "HabitTrackerWidget" : "QuoteWidget";
   const existingNames = files.filter(file =>
     existingManager.fileExists(existingManager.joinPath(existingManager.documentsDirectory(), file.filename))
   ).map(file => file.filename);
 
   const confirm = new Alert();
-  confirm.title = "Install Daily Motivational Quotes";
+  confirm.title = projectTitle;
   confirm.message =
     "Scriptable will download " + files.map(file => file.filename).join(" and ") +
     " from the project's public GitHub source and add them to its script folder.\n\n" +
     (existingNames.length
       ? "Existing scripts will be backed up before replacement: " + existingNames.join(", ") + ".\n\n"
       : "No existing scripts with these names were found.\n\n") +
-    "The installer does not access or replace your quotes.txt data. Review the source before proceeding.";
+    (isHabitTracker
+      ? "The installer does not access or replace your Habit Tracker snapshot. Export and import that file separately. Review the source before proceeding."
+      : "The installer does not access or replace your quotes.txt data. Review the source before proceeding.");
   confirm.addAction(existingNames.length ? "Install / Update" : "Download and Install");
   confirm.addCancelAction("Cancel");
   if (await confirm.presentAlert() !== 0) return;
@@ -186,11 +208,13 @@ async function main() {
   finished.message = installed.map(item =>
     item.filename + (item.backup ? "\nBackup: " + item.backup : "")
   ).join("\n\n") +
-    "\n\nYour quote data was not changed. Add a Scriptable widget and choose QuoteWidget.";
-  finished.addAction("Open QuoteWidget");
+    (isHabitTracker
+      ? "\n\nYour Habit Tracker snapshot was not changed. Import an export with ImportHabitSnapshot, then add HabitTrackerWidget."
+      : "\n\nYour quote data was not changed. Add a Scriptable widget and choose QuoteWidget.");
+  finished.addAction("Open " + scriptToOpen);
   finished.addAction("Done");
   if (await finished.presentAlert() === 0) {
-    await Safari.open("scriptable:///open/QuoteWidget");
+    await Safari.open("scriptable:///open/" + scriptToOpen);
   }
 }
 

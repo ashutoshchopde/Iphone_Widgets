@@ -24,10 +24,18 @@ test("Scriptable package embeds the exact tested installer source", () => {
   assert.equal(installerPackage.always_run_in_app, true);
 });
 
-test("all is the default target and selects only the two project scripts", () => {
+test("all remains scoped to the Daily Motivational Quotes project", () => {
   const names = installer.selectTarget("all").map(file => file.filename);
   assert.equal(names.join(","), "QuoteWidget.js,ImportQuotes.js");
   assert.equal(installer.selectTarget(undefined).length, 2);
+  assert.equal(names.some(name => name.startsWith("Habit")), false);
+});
+
+test("Habit Tracker target selects only the read-only widget and snapshot importer", () => {
+  const files = installer.selectTarget("habit-tracker");
+  assert.deepEqual(files.map(file => file.filename), ["HabitTrackerWidget.js", "ImportHabitSnapshot.js"]);
+  assert.ok(files.every(file => file.project === "habit-tracker"));
+  assert.throws(() => installer.selectTarget("HabitTrackerWidget.js?url=https://attacker.invalid"), /Unsupported install target/);
 });
 
 test("individual install targets are allowlisted", () => {
@@ -39,9 +47,30 @@ test("individual install targets are allowlisted", () => {
     installer.selectTarget("ImportQuotes.js").map(file => file.filename).join(","),
     "ImportQuotes.js"
   );
+  assert.equal(
+    installer.selectTarget("HabitTrackerWidget.js").map(file => file.filename).join(","),
+    "HabitTrackerWidget.js"
+  );
+  assert.equal(
+    installer.selectTarget("ImportHabitSnapshot.js").map(file => file.filename).join(","),
+    "ImportHabitSnapshot.js"
+  );
   assert.throws(() => installer.selectTarget("https://attacker.invalid/payload.js"), /Unsupported install target/);
 });
 
+
+test("Habit Tracker installer entries use fixed approved URLs and validate their distinct source markers", () => {
+  const widget = installer.INSTALL_FILES.find(file => file.filename === "HabitTrackerWidget.js");
+  const importer = installer.INSTALL_FILES.find(file => file.filename === "ImportHabitSnapshot.js");
+  assert.ok(widget && importer);
+  assert.match(widget.url, /^https:\/\/raw\.githubusercontent\.com\/ashutoshchopde\/Iphone_Widgets\/main\/Habit_Tracker\//);
+  assert.match(importer.url, /^https:\/\/raw\.githubusercontent\.com\/ashutoshchopde\/Iphone_Widgets\/main\/Habit_Tracker\//);
+  const widgetSource = "// HabitTrackerWidget — offline, read-only Scriptable widget\n" + "x".repeat(120) + "\nScript.setWidget(widget);";
+  const importerSource = "// ImportHabitSnapshot — schema-validated, offline-first importer\n" +
+    "habit-tracker.widget-snapshot\n" + "x".repeat(120) + "\nawait main();";
+  assert.equal(installer.validateDownloadedSource(widget, widgetSource, widget.url), true);
+  assert.equal(installer.validateDownloadedSource(importer, importerSource, importer.url), true);
+});
 
 test("only successful HTTP responses are accepted", () => {
   const file = installer.INSTALL_FILES[0];

@@ -29,7 +29,7 @@ jobs:
           while IFS= read -r file; do
             echo "Checking $file"
             node --input-type=module --check < "$file"
-          done < <(find Daily_Motivational_Quotes/scripts -name '*.js' -type f)
+          done < <(find . -path '*/scripts/*.js' -type f)
 
       - name: Run installer and importer regression tests
         run: node --test tests/*.test.js
