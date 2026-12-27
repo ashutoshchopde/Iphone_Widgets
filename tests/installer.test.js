@@ -33,7 +33,7 @@ test("all remains scoped to the Daily Motivational Quotes project", () => {
 
 test("Habit Tracker target selects only the read-only widget and snapshot importer", () => {
   const files = installer.selectTarget("habit-tracker");
-  assert.deepEqual(files.map(file => file.filename), ["HabitTrackerWidget.js", "ImportHabitSnapshot.js"]);
+  assert.equal(files.map(file => file.filename).join(","), "HabitTrackerWidget.js,ImportHabitSnapshot.js");
   assert.ok(files.every(file => file.project === "habit-tracker"));
   assert.throws(() => installer.selectTarget("HabitTrackerWidget.js?url=https://attacker.invalid"), /Unsupported install target/);
 });
