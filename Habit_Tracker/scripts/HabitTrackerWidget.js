@@ -173,7 +173,7 @@ function renderWidget(snapshot, state, family, now) {
     showMessage(widget, colors, "Snapshot unavailable", "Re-export from Habit Tracker and import again.");
     return widget;
   }
-  if (snapshot.dateKey !== localDateKey.now)(now)) {
+  if (snapshot.dateKey !== localDateKey(now)) {
     showMessage(widget, colors, "Snapshot is out of date", "From " + snapshot.dateKey + ". Export and import a fresh snapshot in Habit Tracker.");
     return widget;
   }
