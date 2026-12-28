@@ -148,6 +148,7 @@ test("widget renderer is a pure local reader and makes no outbound network calls
 function createPreviewRuntime(configValues) {
   const calls = { previews: 0, widgets: 0, alerts: [] };
   class MockColor { constructor(value) { this.value = value; } }
+  const stacks = [];
   const textItem = () => {
     let assignedColor = null;
     return {
@@ -160,10 +161,19 @@ function createPreviewRuntime(configValues) {
       centerAlignText() {}
     };
   };
+  const makeStack = () => {
+    const stack = {
+      centerAlignContent() {},
+      addText: text => { const item = textItem(); item.text = String(text); return item; },
+      addSpacer() {}
+    };
+    stacks.push(stack);
+    return stack;
+  };
   const widget = {
-    addText: () => textItem(),
+    addText: text => { const item = textItem(); item.text = String(text); return item; },
     addSpacer() {},
-    addStack: () => ({ centerAlignContent() {}, addText: () => textItem(), addSpacer() {} }),
+    addStack: makeStack,
     presentMedium: async () => { calls.previews++; },
     backgroundColor: null,
     url: null,
@@ -194,7 +204,7 @@ function createPreviewRuntime(configValues) {
     Script: { setWidget: () => { calls.setWidget = (calls.setWidget || 0) + 1; }, complete() {} },
     console
   };
-  return { globals, calls };
+  return { globals, calls, widget, stacks };
 }
 
 test("manual URL-scheme launch always presents a preview, including legacy Home Screen launch context", async () => {
@@ -238,4 +248,92 @@ test("widget renderer assigns native Color objects to every text color property"
 test("updated timestamp uses the supported locale time formatter", () => {
   assert.equal(typeof widget.safeUpdatedTime("2026-12-27T08:00:00.000Z"), "string");
   assert.notEqual(widget.safeUpdatedTime("2026-12-27T08:00:00.000Z"), "");
+});
+
+function validSnapshotV2() {
+  return {
+    schemaVersion: 2,
+    type: "habit-tracker.widget-snapshot",
+    generatedAt: "2026-12-27T08:00:00.000Z",
+    timeZone: "Asia/Kolkata",
+    dateKey: "2026-12-27",
+    weekStartKey: "2026-12-21",
+    summary: {
+      dailyCompleted: 1, dailyTotal: 2, weeklyCompleted: 2, weeklyTarget: 3,
+      tasksCompleted: 1, tasksTotal: 2
+    },
+    dailyHabits: [
+      { id: "habit-walk", name: "Walk", color: "#DDEEFF", slot: "anytime", status: "pending" },
+      { id: "habit-read", name: "Read", color: "#AABBCC", slot: "morning", status: "completed" }
+    ],
+    weeklyHabits: [
+      { id: "habit-exercise", name: "Exercise", color: "#123456", completed: 2, target: 3 }
+    ],
+    tasks: [
+      { id: "task-bill", name: "Pay bill", dueDate: "2026-12-26", status: "pending", recurrence: "none" },
+      { id: "task-book", name: "Read book", dueDate: "2026-12-27", status: "completed", completedDate: "2026-12-27", recurrence: "none" }
+    ]
+  };
+}
+
+test("schema v2 is accepted consistently and retains only validated task and deep-link fields", () => {
+  const input = validSnapshotV2();
+  input.tasks[0].privateNote = "must not persist";
+  input.dailyHabits[0].privateNote = "must not persist";
+  const widgetClean = widget.validateSnapshot(input);
+  const importerClean = importer.validateSnapshot(input);
+  assert.deepEqual(JSON.parse(JSON.stringify(widgetClean)), JSON.parse(JSON.stringify(importerClean)));
+  assert.equal(widgetClean.schemaVersion, 2);
+  assert.deepEqual(widgetClean.tasks.map(item => [item.id, item.status]), [
+    ["task-bill", "pending"], ["task-book", "completed"]
+  ]);
+  assert.equal(Object.hasOwn(widgetClean.tasks[0], "privateNote"), false);
+  assert.equal(Object.hasOwn(widgetClean.dailyHabits[0], "privateNote"), false);
+});
+
+test("schema v2 rejects invalid task dates, missing IDs and mismatched task totals", () => {
+  const invalidDate = validSnapshotV2();
+  invalidDate.tasks[0].dueDate = "2025-02-29";
+  assert.throws(() => widget.validateSnapshot(invalidDate), /task entry failed validation/);
+
+  const missingId = validSnapshotV2();
+  delete missingId.dailyHabits[0].id;
+  assert.throws(() => importer.validateSnapshot(missingId), /deep link/);
+
+  const wrongTotal = validSnapshotV2();
+  wrongTotal.summary.tasksCompleted = 0;
+  assert.throws(() => importer.validateSnapshot(wrongTotal), /task totals do not match/);
+});
+
+test("widget item URL encodes opaque IDs and strike-through marks completed labels", () => {
+  assert.equal(
+    widget.buildItemUrl("task", "task 1", "2026-12-27"),
+    "https://ashutoshchopde.github.io/habit-tracker/?widgetItem=task&widgetId=task%201&widgetDate=2026-12-27"
+  );
+  assert.match(widget.strikeThroughText("Read book"), /\\u0336|̶/);
+});
+
+test("medium widget assigns separate deep links to habit, task and weekly goal rows", () => {
+  const runtime = createPreviewRuntime({
+    runsInWidget: true, runsFromHomeScreen: false, widgetFamily: "medium"
+  });
+  const loaded = loadScript("Habit_Tracker/scripts/HabitTrackerWidget.js", runtime.globals);
+  const rendered = loaded.renderWidget(validSnapshotV2(), "ready", "medium", new Date(2026, 11, 27, 12));
+  const urls = runtime.stacks.map(stack => stack.url).filter(Boolean);
+  assert.ok(urls.some(url => url.includes("widgetItem=habit&widgetId=habit-walk")));
+  assert.ok(urls.some(url => url.includes("widgetItem=task&widgetId=task-bill")));
+  assert.ok(urls.some(url => url.includes("widgetItem=habit&widgetId=habit-exercise")));
+  assert.equal(rendered.url, loaded.CONFIG.appUrl);
+});
+
+test("small widget uses its single tap target to open the first pending item", () => {
+  const runtime = createPreviewRuntime({
+    runsInWidget: true, runsFromHomeScreen: false, widgetFamily: "small"
+  });
+  const loaded = loadScript("Habit_Tracker/scripts/HabitTrackerWidget.js", runtime.globals);
+  const rendered = loaded.renderWidget(validSnapshotV2(), "ready", "small", new Date(2026, 11, 27, 12));
+  assert.equal(
+    rendered.url,
+    "https://ashutoshchopde.github.io/habit-tracker/?widgetItem=habit&widgetId=habit-walk&widgetDate=2026-12-27"
+  );
 });

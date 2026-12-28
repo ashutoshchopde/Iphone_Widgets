@@ -28,10 +28,10 @@ The importer also has a Files document-picker fallback when it is launched witho
 2. Go to **Settings → Data & Backup → Export Widget Snapshot**.
 3. Choose **Scriptable** in the native iOS share sheet.
 4. Select `ImportHabitSnapshot` if Scriptable prompts you to choose a script.
-5. Review the snapshot date, Today and weekly counts.
+5. Review the snapshot date, Today, task and weekly counts.
 6. Tap **Import snapshot**. Cancel leaves the previous widget snapshot unchanged.
 
-The importer validates the schema, dates, colors, count ranges, summary totals and 100,000-byte UTF-8 size limit. It writes a temporary file, verifies it, backs up the previous snapshot and verifies the new destination. A partial write attempts to roll back to the previous snapshot.
+The importer accepts current schema v2 snapshots and legacy schema v1 snapshots. It validates IDs, dates, colors, count ranges, task statuses, summary totals and the 100,000-byte UTF-8 size limit. It writes a temporary file, verifies it, backs up the previous snapshot and verifies the new destination. A partial write attempts to roll back to the previous snapshot.
 
 ## 4. Add the widget
 
@@ -40,11 +40,19 @@ The importer validates the schema, dates, colors, count ranges, summary totals a
 3. Add the widget, long-press it, choose **Edit Widget**, and select `HabitTrackerWidget` as the script.
 4. For Lock Screen widgets, choose a Scriptable accessory family and select the same script where the selected family is supported.
 
-The Home Screen widget shows Today habits and, in larger layouts, weekly goals. Compact Lock Screen families show a simplified daily completion summary.
+Medium and large Home Screen widgets provide individual item tap targets. Tapping a habit opens its calendar in Habit Tracker; tapping a task opens the matching To-Do occurrence. Small and Lock Screen layouts have a single tap target and open the first available item.
+
+The widget shows pending items before completed items. Completed rows show a checkmark and a strikethrough treatment. Larger layouts also show due tasks and weekly goal progress.
 
 ## 5. Refresh the snapshot
 
-Export and import a fresh snapshot after marking habits complete or changing schedules. The widget deliberately does not poll the PWA or access its IndexedDB. It requests a refresh after the next local day boundary, but iOS controls the actual refresh time and may defer it.
+After changing a habit, completing a task or changing schedules:
+
+1. Return to Habit Tracker.
+2. Choose **Settings → Data & Backup → Export Widget Snapshot**.
+3. Share the exported file to Scriptable and confirm the import.
+
+This is a user-initiated local handoff. The PWA cannot silently write into Scriptable's private documents directory, and the widget does not poll the PWA or access its IndexedDB. iOS controls the actual widget refresh time and may defer it. Run `HabitTrackerWidget` in Scriptable to preview the most recently imported snapshot.
 
 ## Troubleshooting
 
@@ -53,8 +61,9 @@ Export and import a fresh snapshot after marking habits complete or changing sch
 - **Snapshot rejected:** Export again from the current Habit Tracker version. Do not edit the JSON by hand.
 - **Widget says missing:** Import a snapshot into Scriptable's local documents directory.
 - **Widget says out of date:** Export and import a fresh snapshot; a widget redraw alone cannot update stored data.
+- **A widget tap says the item is unavailable:** The item or its occurrence changed after the snapshot. Export and import a fresh snapshot.
 - **Widget does not refresh immediately:** iOS chooses widget refresh timing. Open Scriptable and run `HabitTrackerWidget` to preview it, or wait for the next system refresh.
 
 ## Security boundaries
 
-The importer only reads the file deliberately selected by the user or passed by the iOS share sheet. The widget reads its single local JSON snapshot. Neither script has a network request or a PWA write path. The snapshot is intentionally smaller than a full backup but still contains the habit display names you choose to show on a screen.
+The importer only reads the file deliberately selected by the user or passed by the iOS share sheet. The widget reads its single local JSON snapshot. Neither script has a network request or a PWA write path. The snapshot includes opaque item IDs for local deep links and sanitized display names, but it excludes task checklist contents, notes, raw activity history and full backup data.
