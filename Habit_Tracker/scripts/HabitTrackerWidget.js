@@ -283,12 +283,21 @@ function renderWidget(snapshot, state, family, now) {
   }
 
   const tasks = Array.isArray(snapshot.tasks) ? snapshot.tasks : [];
-  const firstItem = snapshot.dailyHabits[0] || tasks[0] || snapshot.weeklyHabits[0];
+  const rows = [
+    ...snapshot.dailyHabits.map(item => ({ type: "habit", item })),
+    ...tasks.map(item => ({ type: "task", item }))
+  ].sort((left, right) =>
+    Number(left.item.status === "completed") - Number(right.item.status === "completed") ||
+    (left.type === right.type ? 0 : left.type === "habit" ? -1 : 1)
+  );
+  const firstItem = rows[0] || (snapshot.weeklyHabits.length
+    ? { type: "habit", item: snapshot.weeklyHabits[0] }
+    : null);
   if (family === "small" || String(family).startsWith("accessory")) {
     if (firstItem) {
-      widget.url = firstItem === tasks[0]
-        ? buildItemUrl("task", firstItem.id, firstItem.dueDate)
-        : buildItemUrl("habit", firstItem.id, snapshot.dateKey);
+      widget.url = firstItem.type === "task"
+        ? buildItemUrl("task", firstItem.item.id, firstItem.item.dueDate)
+        : buildItemUrl("habit", firstItem.item.id, snapshot.dateKey);
     }
   }
 
@@ -318,32 +327,18 @@ function renderWidget(snapshot, state, family, now) {
   addLabel(header, "Tasks  " + taskProgress, Font.systemFont(10), colors.muted, { lineLimit: 1 });
   widget.addSpacer(5);
 
-  const dailyRowLimit = family === "small" || family === "accessoryRectangular"
-    ? 2 : family === "large" ? CONFIG.maxDailyRows : 3;
-  if (snapshot.dailyHabits.length === 0) {
-    if (tasks.length === 0) addLabel(widget, "No scheduled Build habits today", Font.systemFont(11), colors.muted, { lineLimit: 2 });
+  if (rows.length === 0) {
+    addLabel(widget, "No scheduled habits or due tasks today", Font.systemFont(11), colors.muted, { lineLimit: 2 });
   } else {
-    for (const item of snapshot.dailyHabits.slice(0, dailyRowLimit)) {
-      addHabitLine(widget, item, colors, snapshot.dateKey);
+    const rowLimit = family === "small" || family === "accessoryRectangular"
+      ? 2 : family === "large" ? CONFIG.maxDailyRows + CONFIG.maxTaskRows : 4;
+    for (const entry of rows.slice(0, rowLimit)) {
+      if (entry.type === "task") addTaskLine(widget, entry.item, colors);
+      else addHabitLine(widget, entry.item, colors, snapshot.dateKey);
       widget.addSpacer(2);
     }
-    if (snapshot.dailyHabits.length > dailyRowLimit) {
-      addLabel(widget, "+ " + (snapshot.dailyHabits.length - dailyRowLimit) + " more", Font.systemFont(9), colors.muted);
-    }
-  }
-
-  const taskRowLimit = family === "large" ? CONFIG.maxTaskRows
-    : family === "medium" ? 2
-    : (family === "small" || family === "accessoryRectangular") && snapshot.dailyHabits.length === 0 ? 2 : 0;
-  if (tasks.length > 0 && taskRowLimit > 0) {
-    widget.addSpacer(3);
-    addLabel(widget, "Tasks", Font.semiboldSystemFont(11), colors.text);
-    for (const item of tasks.slice(0, taskRowLimit)) {
-      addTaskLine(widget, item, colors);
-      widget.addSpacer(2);
-    }
-    if (tasks.length > taskRowLimit) {
-      addLabel(widget, "+ " + (tasks.length - taskRowLimit) + " more", Font.systemFont(9), colors.muted);
+    if (rows.length > rowLimit) {
+      addLabel(widget, "+ " + (rows.length - rowLimit) + " more", Font.systemFont(9), colors.muted);
     }
   }
 
@@ -369,7 +364,6 @@ function renderWidget(snapshot, state, family, now) {
   addLabel(widget, "Updated " + safeUpdatedTime(snapshot.generatedAt), Font.systemFont(8), colors.muted);
   return widget;
 }
-
 async function main() {
   const fm = FileManager.local();
   const path = fm.joinPath(fm.documentsDirectory(), CONFIG.fileName);
