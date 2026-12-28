@@ -27,9 +27,9 @@ const CONFIG = {
   }
 };
 
-function isPlainObject(value) {
 const MAX_TASKS = 100;
 
+function isPlainObject(value) {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
