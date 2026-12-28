@@ -10,6 +10,7 @@ const CONFIG = {
   refreshAtNextLocalMidnight: true,
   maxDailyRows: 6,
   maxWeeklyRows: 3,
+  maxTaskRows: 4,
   light: {
     background: "#F4F6FA",
     card: "#FFFFFF",
@@ -27,6 +28,8 @@ const CONFIG = {
 };
 
 function isPlainObject(value) {
+const MAX_TASKS = 100;
+
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
@@ -43,11 +46,21 @@ function cleanName(value) {
     : "";
 }
 
+function cleanId(value) {
+  if (typeof value !== "string" || value.length > 128 || value.trim() !== value) return "";
+  // eslint-disable-next-line no-control-regex -- IDs are opaque URL tokens.
+  return /[\u0000-\u001F\u007F-\u009F]/.test(value) ? "" : value;
+}
+
+
 function validateSnapshot(value) {
-  if (!isPlainObject(value) || value.schemaVersion !== 1 || value.type !== "habit-tracker.widget-snapshot") {
+  const legacy = isPlainObject(value) && value.schemaVersion === 1;
+  if (!isPlainObject(value) || (!legacy && value.schemaVersion !== 2) ||
+      value.type !== "habit-tracker.widget-snapshot") {
     throw new Error("Unsupported Habit Tracker snapshot format.");
   }
-  if (typeof value.generatedAt !== "string" || value.generatedAt.length > 40 || !Number.isFinite(Date.parse(value.generatedAt)) ||
+  if (typeof value.generatedAt !== "string" || value.generatedAt.length > 40 ||
+      !Number.isFinite(Date.parse(value.generatedAt)) ||
       !isDateKey(value.dateKey) || !isDateKey(value.weekStartKey)) {
     throw new Error("Snapshot date information is invalid.");
   }
@@ -63,7 +76,7 @@ function validateSnapshot(value) {
   }
   if (!Array.isArray(value.dailyHabits) || value.dailyHabits.length > 50 ||
       !Array.isArray(value.weeklyHabits) || value.weeklyHabits.length > 50) {
-    throw new Error("Snapshot habit lists are outside the allowed size.");
+    throw new Error("Snapshot habit lists exceed the allowed size.");
   }
 
   const dailyHabits = value.dailyHabits.map(item => {
@@ -73,7 +86,14 @@ function validateSnapshot(value) {
         !["completed", "pending"].includes(item.status)) {
       throw new Error("A daily habit entry failed validation.");
     }
-    return { name, color: item.color.toUpperCase(), status: item.status };
+    if (legacy) return { name, color: item.color.toUpperCase(), status: item.status };
+    const id = cleanId(item.id);
+    const slot = item.slot;
+    if (!id || (slot !== "morning" && slot !== "afternoon" &&
+        slot !== "evening" && slot !== "anytime")) {
+      throw new Error("A daily habit deep link or time slot is invalid.");
+    }
+    return { id, name, color: item.color.toUpperCase(), slot, status: item.status };
   });
 
   const weeklyHabits = value.weeklyHabits.map(item => {
@@ -84,7 +104,10 @@ function validateSnapshot(value) {
         item.target < 1 || item.target > 7 || item.completed < 0 || item.completed > item.target) {
       throw new Error("A weekly habit entry failed validation.");
     }
-    return { name, color: item.color.toUpperCase(), completed: item.completed, target: item.target };
+    if (legacy) return { name, color: item.color.toUpperCase(), completed: item.completed, target: item.target };
+    const id = cleanId(item.id);
+    if (!id) throw new Error("A weekly habit deep link is invalid.");
+    return { id, name, color: item.color.toUpperCase(), completed: item.completed, target: item.target };
   });
 
   const dailyCompleted = dailyHabits.filter(item => item.status === "completed").length;
@@ -95,20 +118,65 @@ function validateSnapshot(value) {
     throw new Error("Snapshot totals do not match the included habit entries.");
   }
 
-  // Return only the documented display fields; never retain extra imported properties.
+  if (legacy) {
+    return {
+      schemaVersion: 1,
+      type: "habit-tracker.widget-snapshot",
+      generatedAt: value.generatedAt,
+      timeZone: value.timeZone,
+      dateKey: value.dateKey,
+      weekStartKey: value.weekStartKey,
+      summary: { dailyCompleted, dailyTotal: dailyHabits.length, weeklyCompleted, weeklyTarget },
+      dailyHabits,
+      weeklyHabits
+    };
+  }
+
+  if (!Array.isArray(value.tasks) || value.tasks.length > MAX_TASKS ||
+      !Number.isInteger(value.summary.tasksCompleted) || value.summary.tasksCompleted < 0 ||
+      !Number.isInteger(value.summary.tasksTotal) || value.summary.tasksTotal < 0) {
+    throw new Error("Snapshot task list or totals are invalid.");
+  }
+  const tasks = value.tasks.map(item => {
+    if (!isPlainObject(item)) throw new Error("A task entry is invalid.");
+    const id = cleanId(item.id);
+    const name = cleanName(item.name);
+    if (!id || !name || !isDateKey(item.dueDate) ||
+        !["pending", "completed"].includes(item.status) ||
+        !["none", "daily", "weekly", "monthly", "yearly"].includes(item.recurrence)) {
+      throw new Error("A task entry failed validation.");
+    }
+    if (item.status === "completed") {
+      if (item.completedDate !== value.dateKey) throw new Error("A completed task date is invalid.");
+      return {
+        id, name, dueDate: item.dueDate, status: "completed",
+        completedDate: item.completedDate, recurrence: item.recurrence
+      };
+    }
+    if (item.completedDate !== undefined) throw new Error("A pending task cannot have a completion date.");
+    return { id, name, dueDate: item.dueDate, status: "pending", recurrence: item.recurrence };
+  });
+  const tasksCompleted = tasks.filter(item => item.status === "completed").length;
+  if (value.summary.tasksCompleted !== tasksCompleted || value.summary.tasksTotal !== tasks.length) {
+    throw new Error("Snapshot task totals do not match the included tasks.");
+  }
+
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     type: "habit-tracker.widget-snapshot",
     generatedAt: value.generatedAt,
     timeZone: value.timeZone,
     dateKey: value.dateKey,
     weekStartKey: value.weekStartKey,
-    summary: { dailyCompleted, dailyTotal: dailyHabits.length, weeklyCompleted, weeklyTarget },
+    summary: {
+      dailyCompleted, dailyTotal: dailyHabits.length, weeklyCompleted, weeklyTarget,
+      tasksCompleted, tasksTotal: tasks.length
+    },
     dailyHabits,
-    weeklyHabits
+    weeklyHabits,
+    tasks
   };
 }
-
 function localDateKey(date) {
   return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" +
     String(date.getDate()).padStart(2, "0");
