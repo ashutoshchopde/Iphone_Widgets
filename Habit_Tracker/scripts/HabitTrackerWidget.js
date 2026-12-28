@@ -57,7 +57,7 @@ function validateSnapshot(value) {
   const legacy = isPlainObject(value) && value.schemaVersion === 1;
   if (!isPlainObject(value) || (!legacy && value.schemaVersion !== 2) ||
       value.type !== "habit-tracker.widget-snapshot") {
-    throw new Error("Unsupported Habit Tracker snapshot format.");
+    throw new Error("This file is not a supported Habit Tracker widget snapshot.");
   }
   if (typeof value.generatedAt !== "string" || value.generatedAt.length > 40 ||
       !Number.isFinite(Date.parse(value.generatedAt)) ||
